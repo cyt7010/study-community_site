@@ -1,0 +1,15 @@
+node_modules/
+.next/
+out/
+build/
+.env
+.env.local
+.env.*.local
+.DS_Store
+*.log
+next-env.d.ts
+.shots/
+# 로컬 SQLite / 빌드 산출물
+prisma/dev.db
+prisma/dev.db-journal
+tsconfig.tsbuildinfo

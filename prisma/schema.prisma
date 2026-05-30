@@ -1,0 +1,73 @@
+// Prisma schema — Supabase(Postgres) 사용
+// 로컬/배포 모두 DATABASE_URL의 Supabase 연결 문자열로 접속
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+model User {
+  id            String    @id @default(cuid())
+  name          String
+  email         String    @unique
+  emailVerified DateTime? // Auth.js 표준 필드
+  image         String?   // Auth.js 표준 필드 (구글 프로필 사진 URL)
+  password      String?   // scrypt 해시 (salt:hash). 구글 OAuth 전용 사용자는 null
+  avatar        String?   // 앱에서 쓰는 이모지 아바타
+  role          String    @default("user") // "user" | "admin"
+  createdAt     DateTime  @default(now())
+  posts         Post[]
+  accounts      Account[]
+  sessions      Session[]
+}
+
+// ----- Auth.js (NextAuth) 표준 모델 -----
+
+model Account {
+  id                String  @id @default(cuid())
+  userId            String
+  type              String
+  provider          String
+  providerAccountId String
+  refresh_token     String?
+  access_token      String?
+  expires_at        Int?
+  token_type        String?
+  scope             String?
+  id_token          String?
+  session_state     String?
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([provider, providerAccountId])
+}
+
+model Session {
+  id           String   @id @default(cuid())
+  sessionToken String   @unique
+  userId       String
+  expires      DateTime
+  user         User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+}
+
+model VerificationToken {
+  identifier String
+  token      String
+  expires    DateTime
+
+  @@unique([identifier, token])
+}
+
+model Post {
+  id        String   @id @default(cuid())
+  title     String
+  content   String
+  author    User     @relation(fields: [authorId], references: [id], onDelete: Cascade)
+  authorId  String
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+}
